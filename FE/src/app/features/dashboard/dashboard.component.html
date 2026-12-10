@@ -1,0 +1,98 @@
+@if (auth.role() === 'BORROWER') {
+<div class="page-header">
+  <div><span class="eyebrow">MY PORTFOLIO</span>
+    <h1>Loan Overview</h1>
+  </div>
+</div>
+<div class="state-card">
+  <h2>Your borrower dashboard</h2>
+  <p>View loan details, current risk status, payment history, and recommended actions.</p>
+  <a class="primary-link" [routerLink]="['/borrowers', auth.user()?.borrowerId || auth.user()?.id]">View my loan</a>
+</div>
+} @else {
+<div class="page-header">
+  <div><span class="eyebrow">PORTFOLIO OVERVIEW</span>
+    <h1>Risk Dashboard</h1>
+  </div><span class="live-chip">● Live data</span>
+</div>
+@if (error) { <div class="alert-error">{{ error }}</div> }
+<div class="summary-grid">
+  @for (card of summaryCards; track card.label) {
+  <div class="summary-card" [class]="card.color">
+    <div class="summary-icon">{{ card.icon }}</div>
+    <div><span>{{ card.label }}</span><strong>{{ card.value }}</strong></div>
+  </div>
+  }
+</div>
+<div class="chart-grid">
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">PORTFOLIO HEALTH</span>
+        <h2>Risk Distribution</h2>
+      </div>
+    </div>
+    @if (distribution.length) { <canvas baseChart [data]="doughnutData" [type]="'doughnut'"
+      [options]="doughnutOptions"></canvas>
+    } @else { <div class="empty-chart">No risk distribution data available</div> }
+  </section>
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">30-DAY TREND</span>
+        <h2>Risk Trend</h2>
+      </div>
+    </div>
+    @if (trendLabels.length) { <canvas baseChart [data]="lineData" [type]="'line'" [options]="lineOptions"></canvas>
+    } @else { <div class="empty-chart">No risk trend data available</div> }
+  </section>
+</div>
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">LATEST ACTIVITY</span>
+        <h2>Recent Alerts</h2>
+      </div><a routerLink="/risk-alerts">View all</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Borrower</th>
+            <th>Risk Score</th>
+            <th>Category</th>
+            <th>Alert Date</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>@for (alert of recentAlerts; track alert.id) { <tr>
+            <td><strong>{{ alert.borrowerName || ('Borrower #' + alert.borrowerId) }}</strong><small>{{ alert.borrowerId
+                }}</small></td>
+            <td>{{ alert.riskScore ?? '-' }}</td>
+            <td><span class="risk-badge" [attr.data-category]="alert.riskCategory">{{ alert.riskCategory || '-'
+                }}</span></td>
+            <td>{{ alert.alertDate | date:'mediumDate' }}</td>
+            <td><span class="status-badge">{{ alert.status || 'OPEN' }}</span></td>
+            <td><a [routerLink]="['/risk-alerts']">View</a></td>
+          </tr> }
+          @empty { <tr>
+            <td colspan="6" class="empty-row">No recent alerts</td>
+          </tr> }</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">ATTENTION REQUIRED</span>
+        <h2>High Priority</h2>
+      </div>
+    </div>
+    @for (borrower of priorityBorrowers; track borrower.id) { <a class="borrower-row"
+      [routerLink]="['/borrowers', borrower.id]">
+      <div class="avatar small">{{ initials(borrower.name) }}</div>
+      <div><strong>{{ borrower.name }}</strong><span>{{ borrower.borrowerId || ('B' + borrower.id) }}</span></div>
+      <div class="score-pill" [attr.data-category]="borrower.riskCategory">{{ borrower.riskScore ?? '-' }}</div>
+    </a>
+    } @empty { <div class="empty-row">No high-priority borrowers</div> }
+  </section>
+</div>
+}

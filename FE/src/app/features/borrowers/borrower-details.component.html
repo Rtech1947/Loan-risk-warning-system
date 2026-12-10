@@ -1,0 +1,169 @@
+<div class="page-header">
+  <div><span class="eyebrow">BORROWER
+      PROFILE</span>
+    <h1>{{ profileName }}</h1>
+  </div><a routerLink="/borrowers" class="secondary-button">← Back to borrowers</a>
+</div>
+@if (error) { <div class="alert-error">{{ error }}</div> }
+<div class="details-grid">
+  <section class="panel">
+    <h2>Borrower Profile</h2>
+    <dl class="detail-list">
+      <div>
+        <dt>Borrower ID</dt>
+        <dd>{{ borrowerId
+          }}</dd>
+      </div>
+      <div>
+        <dt>Name</dt>
+        <dd>{{ borrowerName
+          }}</dd>
+      </div>
+      <div>
+        <dt>Email</dt>
+        <dd>{{ email
+          }}</dd>
+      </div>
+      <div>
+        <dt>Employment</dt>
+        <dd>{{ employmentType
+          }}</dd>
+      </div>
+      <div>
+        <dt>Monthly Income</dt>
+        <dd>{{ monthlyIncome |
+          currency:'USD':'symbol':'1.0-0' }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Loan Information</h2>
+    <dl class="detail-list">
+      <div>
+        <dt>Loan Amount</dt>
+        <dd>{{ loanAmount |
+          currency:'USD':'symbol':'1.0-0' }}</dd>
+      </div>
+      <div>
+        <dt>EMI</dt>
+        <dd>{{
+          emiAmount | currency:'USD':'symbol':'1.0-0'
+          }}</dd>
+      </div>
+      <div>
+        <dt>Outstanding</dt>
+        <dd>{{ outstandingBalance |
+          currency:'USD':'symbol':'1.0-0' }}</dd>
+      </div>
+      <div>
+        <dt>Interest
+          Rate</dt>
+        <dd>{{ interestRate }}</dd>
+      </div>
+      <div>
+        <dt>Next EMI</dt>
+        <dd>{{
+          nextEmiDate | date:'mediumDate' }}</dd>
+      </div>
+    </dl>
+  </section>
+  <section class="panel risk-overview">
+    <h2>Risk Overview</h2>
+    <div class="score-ring" [attr.data-category]="riskCategory">{{ riskScore
+      }}<span>/100</span></div><span class="risk-badge" [attr.data-category]="riskCategory">{{ riskCategory ||
+      'Unavailable'
+      }}</span>
+    <p>30-day prediction window</p>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Risk
+      History</h2>
+  </div><canvas baseChart [data]="riskChart" [type]="'line'" [options]="riskOptions"></canvas>
+</section>
+<section class="panel">
+  <div class="panel-heading">
+    <h2>Risk
+      Indicators</h2>
+  </div>
+  <div class="indicator-grid">@for (factor of
+    riskIndicators; track factor.name) { <div class="indicator">
+      <div><strong>{{
+          factor.name }}</strong><span>{{ factor.points }} pts</span></div>
+      <p>{{
+        factor.explanation }}</p><span class="risk-badge" [attr.data-category]="factor.severity">{{ factor.severity
+        }}</span>
+    </div> } @empty { <div class="empty-row">No risk indicators
+      were returned</div> }</div>
+</section>
+<div class="details-grid">
+  <section class="panel">
+    <h2>Payment History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Due Date</th>
+            <th>Paid
+              Date</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>DPD</th>
+          </tr>
+        </thead>
+        <tbody>@for(p
+          of payments; track $index){<tr>
+            <td>{{ p.dueDate | date:'mediumDate'
+              }}</td>
+            <td>{{ p.paymentDate | date:'mediumDate' }}</td>
+            <td>{{
+              p.amount | currency:'USD':'symbol':'1.0-0' }}</td>
+            <td>{{ p.status
+              || '-' }}</td>
+            <td>{{ p.daysPastDue ?? '-'
+              }}</td>
+          </tr>}@empty{<tr>
+            <td colspan="5" class="empty-row">No
+              payment history</td>
+          </tr>}</tbody>
+      </table>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Transaction History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>@for(t
+          of transactions; track $index){<tr>
+            <td>{{ t.date | date:'mediumDate'
+              }}</td>
+            <td>{{ t.type || '-' }}</td>
+            <td>{{ t.amount |
+              currency:'USD':'symbol':'1.0-0' }}</td>
+            <td>{{ t.category || '-'
+              }}</td>
+            <td>{{ t.status || '-' }}</td>
+          </tr>}@empty{<tr>
+            <td colspan="5" class="empty-row">No transaction
+              history</td>
+          </tr>}</tbody>
+      </table>
+    </div>
+  </section>
+</div>
+<section class="panel">
+  <h2>Recommended Actions</h2>@for(action of
+  recommendations; track $index){<div class="action-recommendation">{{ action
+    }}</div>}@empty{<div class="empty-row">No recommendations
+    available</div>}
+</section>

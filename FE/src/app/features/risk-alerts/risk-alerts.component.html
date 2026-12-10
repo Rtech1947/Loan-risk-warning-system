@@ -1,0 +1,65 @@
+<div class="page-header">
+    <div><span class="eyebrow">MONITORING</span>
+        <h1>Risk Alerts</h1>
+    </div>
+</div>
+<section class="filters-panel"><input [formControl]="search" type="search" placeholder="Search borrower"><select
+        [formControl]="severity">
+        <option value="">All severity</option>
+        <option>LOW</option>
+        <option>MEDIUM</option>
+        <option>HIGH</option>
+        <option>CRITICAL</option>
+    </select><select [formControl]="status">
+        <option value="">All status</option>
+        <option>OPEN</option>
+        <option>IN_PROGRESS</option>
+        <option>RESOLVED</option>
+    </select></section>
+@if(error()){<div class="alert-error">{{error()}}</div>}
+<section class="panel table-panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Alert</th>
+                    <th>Borrower</th>
+                    <th>Risk</th>
+                    <th>Severity</th>
+                    <th>Alert Date</th>
+                    <th>Status</th>
+                    <th>Recommended Action</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>@for(a of filtered; track a.id){<tr>
+                    <td>#{{a.id}}</td>
+                    <td><strong>{{a.borrowerName||'Borrower '+a.borrowerId}}</strong><small>{{a.borrowerId}}</small>
+                    </td>
+                    <td><strong>{{a.riskScore??'-'}}</strong><span class="risk-badge"
+                            [attr.data-category]="a.riskCategory">{{a.riskCategory||'-'}}</span></td>
+                    <td><span class="risk-badge" [attr.data-category]="a.severity">{{a.severity||'-'}}</span></td>
+                    <td>{{a.alertDate|date:'mediumDate'}}</td>
+                    <td><select [value]="a.status||'OPEN'" (change)="update(a.id,$any($event.target).value)">
+                            <option>OPEN</option>
+                            <option>IN_PROGRESS</option>
+                            <option>RESOLVED</option>
+                        </select></td>
+                    <td>{{a.recommendedAction||'-'}}</td>
+                    <td><button class="action-link" (click)="selected.set(a)">Details</button></td>
+                </tr>}@empty{<tr>
+                    <td colspan="8" class="empty-row">No risk alerts found</td>
+                </tr>}</tbody>
+        </table>
+    </div>
+</section>
+@if(selected()){<div class="modal-backdrop" (click)="selected.set(null)">
+    <section class="modal-card" (click)="$event.stopPropagation()"><button class="modal-close"
+            (click)="selected.set(null)">×</button><span class="eyebrow">ALERT #{{selected()?.id}}</span>
+        <h2>{{selected()?.borrowerName||'Borrower '+selected()?.borrowerId}}</h2>
+        <h3>Risk reasons</h3>
+        <p>{{selected()?.reasons?.join(', ')||'No additional risk reasons were returned.'}}</p>
+        <h3>Recommended action</h3>
+        <p>{{selected()?.recommendedAction||'No recommended action was returned.'}}</p>
+    </section>
+</div>}

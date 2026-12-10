@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div><span class="eyebrow">PORTFOLIO MANAGEMENT</span>
+    <h1>Borrowers</h1>
+  </div>
+</div>
+<section class="filters-panel">
+  <input [formControl]="search" type="search" placeholder="Search by borrower ID or name">
+  <select [formControl]="risk">
+    <option value="">All risk categories</option>
+    <option>LOW</option>
+    <option>WATCHLIST</option>
+    <option>HIGH</option>
+    <option>CRITICAL</option>
+  </select>
+  <select [formControl]="status">
+    <option value="">All loan status</option>
+    <option>ACTIVE</option>
+    <option>CLOSED</option>
+    <option>OVERDUE</option>
+  </select>
+  <select [formControl]="sort">
+    <option value="">Default sorting</option>
+    <option value="riskScore">Risk score</option>
+    <option value="outstandingBalance">Outstanding balance</option>
+  </select>
+</section>
+@if (loading()) { <div class="loading-state">Loading borrowers...</div> }
+@else if (error()) { <div class="alert-error">{{ error() }}</div> }
+@else {
+<section class="panel table-panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Borrower</th>
+          <th>Loan Amount</th>
+          <th>EMI</th>
+          <th>Outstanding</th>
+          <th>Utilization</th>
+          <th>Risk Score</th>
+          <th>Category</th>
+          <th>Next EMI</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>@for (b of filtered; track b.id) { <tr>
+          <td><strong>{{ b.name }}</strong><small>{{ b.borrowerId || ('B' + b.id) }}</small></td>
+          <td>{{ b.loanAmount | currency:'USD':'symbol':'1.0-0' }}</td>
+          <td>{{ b.emiAmount | currency:'USD':'symbol':'1.0-0' }}</td>
+          <td>{{ b.outstandingBalance | currency:'USD':'symbol':'1.0-0' }}</td>
+          <td>{{ b.creditUtilization ?? '-' }}%</td>
+          <td><strong>{{ b.riskScore ?? '-' }}</strong></td>
+          <td><span class="risk-badge" [attr.data-category]="b.riskCategory">{{ b.riskCategory || '-' }}</span></td>
+          <td>{{ b.nextEmiDate | date:'mediumDate' }}</td>
+          <td><a class="action-link" [routerLink]="['/borrowers', b.id]">View details</a></td>
+        </tr>
+        } @empty { <tr>
+          <td colspan="9" class="empty-row">No borrowers match your filters</td>
+        </tr> }</tbody>
+    </table>
+  </div>
+</section>
+}

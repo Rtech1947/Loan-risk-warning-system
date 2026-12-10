@@ -1,0 +1,12 @@
+<div class="page-header">
+    <div><span class="eyebrow">ACCOUNT SETTINGS</span>
+        <h1>My Account</h1>
+    </div>
+</div>
+<section class="panel account-card">
+    <div class="avatar large">{{initials()}}</div>
+    <div>
+        <h2>{{auth.user()?.name||'User'}}</h2>
+        <p>{{auth.user()?.email||'-'}}</p><span class="status-badge">{{auth.role()||'USER'}}</span>
+    </div><button class="secondary-button" (click)="auth.logout()">Logout</button>
+</section>

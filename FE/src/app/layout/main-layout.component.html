@@ -1,0 +1,30 @@
+<div class="app-shell">
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <div class="sidebar-brand">
+      <div class="brand-mark">LR</div>
+      <div><strong>Loan Risk</strong><span>Early Warning</span></div>
+    </div>
+    <nav>
+      <a routerLink="/dashboard" routerLinkActive="active"><span class="nav-icon">⌂</span>Dashboard</a>
+      @if (auth.role() === 'ANALYST') {
+      <a routerLink="/borrowers" routerLinkActive="active"><span class="nav-icon">◉</span>Borrowers</a>
+      <a routerLink="/risk-alerts" routerLinkActive="active"><span class="nav-icon">⚑</span>Risk Alerts</a>
+      <a routerLink="/ai-assistant" routerLinkActive="active"><span class="nav-icon">✦</span>AI Assistant</a>
+      }
+      <a routerLink="/my-account" routerLinkActive="active"><span class="nav-icon">●</span>My Account</a>
+    </nav>
+    <button class="sidebar-logout" (click)="auth.logout()">↪ &nbsp; Logout</button>
+  </aside>
+  <div class="main-panel">
+    <header class="topbar">
+      <button class="menu-button" (click)="sidebarOpen.set(!sidebarOpen())">☰</button>
+      <div class="breadcrumbs">Portfolio <span>/</span> <strong>{{ auth.role() === 'BORROWER' ? 'My Account' :
+          'Overview' }}</strong></div>
+      <div class="profile-chip">
+        <div class="avatar">{{ initials() }}</div>
+        <div><strong>{{ auth.user()?.name || 'Demo User' }}</strong><span>{{ auth.role() || 'User' }}</span></div>
+      </div>
+    </header>
+    <main class="content-area"><router-outlet /></main>
+  </div>
+</div>

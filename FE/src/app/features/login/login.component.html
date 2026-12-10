@@ -1,0 +1,33 @@
+<main class="login-page">
+  <section class="login-brand">
+    <div class="brand-mark">LR</div>
+    <div><strong>Loan Risk</strong><span>Early Warning System</span></div>
+  </section>
+  <section class="login-card">
+    <div class="login-heading">
+      <span class="eyebrow">WELCOME BACK</span>
+      <h1>Sign in to your account</h1>
+      <p>Monitor portfolio risk and borrower health.</p>
+    </div>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>Email address
+        <input type="email" formControlName="email" placeholder="name@company.com" autocomplete="email">
+      </label>
+      <label>Password
+        <div class="password-field">
+          <input [type]="showPassword() ? 'text' : 'password'" formControlName="password" placeholder="Enter your password" autocomplete="current-password">
+          <button type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button>
+        </div>
+      </label>
+      @if (error()) { <div class="alert-error">{{ error() }}</div> }
+      <button class="primary-button" [disabled]="loading() || form.invalid">
+        {{ loading() ? 'Signing in...' : 'Sign in' }}
+      </button>
+    </form>
+    <div class="demo-credentials">
+      <span>Demo access</span>
+      <button type="button" (click)="fillDemo('analyst')">Analyst</button>
+      <button type="button" (click)="fillDemo('borrower')">Borrower</button>
+    </div>
+  </section>
+</main>

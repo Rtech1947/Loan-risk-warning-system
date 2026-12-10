@@ -1,0 +1,42 @@
+<div class="page-header">
+    <div><span class="eyebrow">DECISION
+            SUPPORT</span>
+        <h1>AI Assistant</h1>
+    </div>
+</div>
+<div class="chat-layout">
+    <aside class="chat-sidebar">
+        <h2>Select
+            borrower</h2><select [formControl]="borrowerControl" (change)="clearChat()">
+            <option [ngValue]="null">Choose a
+                borrower</option>@for(b of borrowers; track b.id){<option [ngValue]="b.id">{{b.borrowerId||('B'+b.id)}}
+                —
+                {{b.name}}</option>}
+        </select>
+        <h3>Suggested questions</h3>@for(q
+        of suggestions; track q){<button class="suggestion" (click)="question.setValue(q)"
+            [disabled]="!borrowerControl.value">{{q}}</button>}
+    </aside>
+    <section class="chat-panel">
+        <div class="chat-history">@if(!messages().length){<div class="chat-empty">
+                <div class="chat-icon">✦</div>
+                <h2>How can I
+                    help?</h2>
+                <p>Select a borrower and ask a question about
+                    their risk profile.</p>
+            </div>}@for(m of messages(); track
+            $index){<div class="message" [class.user]="m.role==='user'">
+                <div class="message-avatar">{{m.role==='user'?'You':'AI'}}</div>
+                <div>
+                    <p>{{m.text}}</p>@if(m.source){<span class="source-chip">{{m.source}}</span>}
+                </div>
+            </div>}@if(loading()){<div class="message">
+                <div class="message-avatar">AI</div>
+                <p>Analyzing
+                    borrower information...</p>
+            </div>}</div>
+        <div class="chat-input"><input [formControl]="question" placeholder="Ask about this borrower..."
+                (keydown.enter)="send()"><button [disabled]="loading()||!borrowerControl.value||question.invalid"
+                (click)="send()">Send</button></div>
+    </section>
+</div>
